@@ -1,0 +1,6 @@
+<resources>
+    <style name="Theme.WorkPower" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="android:statusBarColor">#060913</item>
+        <item name="android:navigationBarColor">#060913</item>
+    </style>
+</resources>

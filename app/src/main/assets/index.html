@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#060913">
+<title>Work Power — Neon Cyber Analyzer</title>
+<style>
+:root{
+  --bg:#060913;
+  --bg-grad:
+    radial-gradient(900px 520px at 88% -8%, rgba(0,240,255,.16), transparent 60%),
+    radial-gradient(850px 520px at 8% 105%, rgba(157,78,221,.18), transparent 60%),
+    radial-gradient(600px 400px at 50% 45%, rgba(0,255,157,.05), transparent 65%);
+  --glass:rgba(15,23,42,.56);
+  --glass-strong:rgba(12,18,34,.78);
+  --glass-soft:rgba(255,255,255,.035);
+  --fg:#eaf2ff;
+  --muted:#8da2c0;
+  --border:rgba(0,240,255,.18);
+  --border-soft:rgba(255,255,255,.09);
+  --neon-cyan:#00f0ff;
+  --neon-purple:#b565ff;
+  --neon-green:#00ff9d;
+  --neon-amber:#ffb703;
+  --neon-red:#ff4d6d;
+  --radius:16px;
+  --radius-sm:10px;
+  --shadow:0 12px 36px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.07);
+  --glow-cyan:0 0 18px rgba(0,240,255,.32);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg);background-image:var(--bg-grad);background-attachment:fixed;
+  color:var(--fg);font-family:'Segoe UI',system-ui,-apple-system,Tahoma,sans-serif;
+  font-size:14.5px;line-height:1.6;min-height:100vh;
+}
+
+/* Glass Header */
+header{
+  position:sticky;top:0;z-index:60;padding:12px 16px;
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:10px;
+  background:rgba(8,12,24,.72);
+  backdrop-filter:blur(20px) saturate(160%);
+  -webkit-backdrop-filter:blur(20px) saturate(160%);
+}
+.logo{
+  width:36px;height:36px;border-radius:11px;
+  background:linear-gradient(135deg,var(--neon-cyan),var(--neon-purple));
+  display:grid;place-items:center;font-weight:900;font-size:14px;color:#050811;
+  box-shadow:0 0 18px rgba(0,240,255,.45);flex-shrink:0;
+}
+header h1{margin:0;font-size:16px;font-weight:800;letter-spacing:.2px;text-shadow:0 0 12px rgba(0,240,255,.25)}
+header .badge{
+  background:rgba(0,255,157,.12);color:var(--neon-green);
+  border:1px solid rgba(0,255,157,.38);box-shadow:0 0 12px rgba(0,255,157,.15);
+  padding:2px 9px;border-radius:999px;font-size:10.5px;font-weight:700;
+}
+header .spacer{flex:1}
+.icon-btn{
+  background:var(--glass-soft);border:1px solid var(--border-soft);color:var(--fg);
+  padding:7px 12px;border-radius:var(--radius-sm);cursor:pointer;font-size:12px;font-family:inherit;
+  backdrop-filter:blur(10px);transition:all .18s;
+}
+.icon-btn:hover{border-color:var(--neon-cyan);box-shadow:var(--glow-cyan)}
+.status-pill{
+  display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.35);
+  border:1px solid var(--border-soft);padding:5px 11px;border-radius:999px;font-size:11.5px;color:var(--muted);
+}
+.status-dot{width:8px;height:8px;border-radius:50%;background:var(--neon-green);box-shadow:0 0 8px var(--neon-green)}
+.status-dot.busy{background:var(--neon-cyan);box-shadow:0 0 10px var(--neon-cyan);animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+main{padding:18px 14px 85px;max-width:980px;margin:0 auto}
+.view{display:none;animation:fadeIn .22s ease}.view.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* Glass Cards */
+.card{
+  background:var(--glass);
+  backdrop-filter:blur(18px) saturate(150%);
+  -webkit-backdrop-filter:blur(18px) saturate(150%);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:18px;margin-bottom:16px;
+  box-shadow:var(--shadow);
+}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.card h2{margin:0 0 3px;font-size:15.5px;font-weight:700;color:#fff}
+.card .desc{font-size:12.5px;color:var(--muted);margin:0}
+
+/* Neon Glass Dropzone */
+.dropzone{
+  border:1.5px dashed rgba(0,240,255,.42);border-radius:var(--radius);
+  background:linear-gradient(145deg,rgba(0,240,255,.06),rgba(157,78,221,.06));
+  padding:30px 16px;text-align:center;cursor:pointer;transition:all .22s;position:relative;
+  box-shadow:inset 0 0 28px rgba(0,240,255,.05);
+}
+.dropzone:hover,.dropzone.drag{
+  border-color:var(--neon-cyan);
+  background:linear-gradient(145deg,rgba(0,240,255,.14),rgba(157,78,221,.12));
+  box-shadow:0 0 26px rgba(0,240,255,.22), inset 0 0 30px rgba(0,240,255,.1);
+  transform:translateY(-1px);
+}
+.dropzone input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.dz-icon{font-size:34px;margin-bottom:6px;display:block;filter:drop-shadow(0 0 10px rgba(0,240,255,.45))}
+.dz-title{font-size:15.5px;font-weight:700;color:#fff}
+.dz-sub{font-size:12px;color:var(--muted);margin-top:5px}
+
+/* Live Progress */
+.live-box{
+  display:none;margin-top:14px;background:rgba(6,10,20,.65);
+  border:1px solid rgba(0,240,255,.35);border-radius:var(--radius-sm);padding:14px;
+  box-shadow:0 0 22px rgba(0,240,255,.12);
+}
+.live-box.show{display:block}
+.live-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.live-title{font-weight:600;font-size:13px;display:flex;align-items:center;gap:8px;color:#fff}
+.spinner{
+  width:15px;height:15px;border:2.5px solid rgba(0,240,255,.22);
+  border-top-color:var(--neon-cyan);border-radius:50%;animation:spin .7s linear infinite;display:inline-block;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.progress-track{height:7px;background:rgba(255,255,255,.07);border-radius:999px;overflow:hidden;margin-bottom:10px}
+.progress-fill{
+  height:100%;width:0%;border-radius:999px;transition:width .25s ease;
+  background:linear-gradient(90deg,var(--neon-cyan),var(--neon-purple),var(--neon-green));
+  box-shadow:0 0 14px rgba(0,240,255,.55);
+}
+.live-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:6px;margin-bottom:10px}
+.lstep{
+  font-size:11.5px;color:var(--muted);background:rgba(255,255,255,.03);
+  border:1px solid var(--border-soft);padding:6px 9px;border-radius:7px;transition:all .18s;
+}
+.lstep.active{color:#fff;border-color:var(--neon-cyan);background:rgba(0,240,255,.12);box-shadow:0 0 12px rgba(0,240,255,.2)}
+.lstep.done{color:var(--neon-green);border-color:rgba(0,255,157,.35);background:rgba(0,255,157,.09)}
+.log{
+  background:rgba(3,6,14,.82);border:1px solid var(--border-soft);border-radius:8px;padding:10px;
+  font-family:ui-monospace,monospace;font-size:11px;line-height:1.6;max-height:150px;
+  overflow-y:auto;white-space:pre-wrap;word-break:break-word;direction:ltr;text-align:left;
+}
+.log .ok{color:var(--neon-green)}.log .warn{color:var(--neon-amber)}.log .err{color:var(--neon-red)}.log .info{color:var(--muted)}
+
+/* Stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+@media(max-width:600px){.stats{grid-template-columns:repeat(2,1fr)}}
+.stat{
+  background:var(--glass);backdrop-filter:blur(14px);border:1px solid var(--border-soft);
+  border-radius:var(--radius-sm);padding:12px;box-shadow:var(--shadow);
+}
+.stat .num{
+  font-size:21px;font-weight:800;font-family:ui-monospace,monospace;
+  background:linear-gradient(90deg,#fff,var(--neon-cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.stat .lbl{font-size:11.5px;color:var(--muted);margin-top:2px}
+
+/* App Cards */
+.apps-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.app-card{
+  background:rgba(255,255,255,.03);border:1px solid var(--border-soft);border-radius:var(--radius-sm);
+  padding:14px;cursor:pointer;transition:all .18s;display:flex;flex-direction:column;gap:9px;
+}
+.app-card:hover{
+  border-color:var(--neon-cyan);background:rgba(0,240,255,.06);
+  box-shadow:0 0 20px rgba(0,240,255,.16);transform:translateY(-2px);
+}
+.app-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.app-name{font-weight:700;font-size:13.5px;word-break:break-all;color:#fff}
+.app-meta{font-size:11px;color:var(--muted);font-family:ui-monospace,monospace}
+.app-badges{display:flex;flex-wrap:wrap;gap:4px}
+.app-actions{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--border-soft);padding-top:8px;margin-top:auto}
+
+/* Neon Chips */
+.chip{
+  display:inline-flex;align-items:center;gap:4px;background:rgba(255,255,255,.04);
+  border:1px solid var(--border-soft);color:var(--muted);
+  padding:2px 8px;border-radius:999px;font-size:11px;font-family:ui-monospace,monospace;
+}
+.chip.ok{background:rgba(0,255,157,.1);border-color:rgba(0,255,157,.4);color:var(--neon-green)}
+.chip.warn{background:rgba(255,183,3,.12);border-color:rgba(255,183,3,.4);color:var(--neon-amber)}
+.chip.err{background:rgba(255,77,109,.12);border-color:rgba(255,77,109,.45);color:var(--neon-red)}
+.chip.accent{background:rgba(0,240,255,.12);border-color:rgba(0,240,255,.42);color:var(--neon-cyan)}
+
+/* Subnav */
+.subnav{display:flex;gap:6px;overflow-x:auto;padding-bottom:10px;margin-bottom:12px;border-bottom:1px solid var(--border-soft)}
+.subnav button{
+  background:rgba(255,255,255,.03);border:1px solid var(--border-soft);color:var(--muted);
+  padding:7px 12px;border-radius:var(--radius-sm);cursor:pointer;white-space:nowrap;
+  font-size:12px;font-weight:600;font-family:inherit;transition:all .15s;
+}
+.subnav button.active{
+  background:rgba(0,240,255,.14);border-color:var(--neon-cyan);color:#fff;
+  box-shadow:0 0 14px rgba(0,240,255,.22);
+}
+.subpanel{display:none}.subpanel.active{display:block}
+
+/* Buttons & Inputs */
+button.primary{
+  background:linear-gradient(135deg,var(--neon-cyan),#3a86ff);color:#050811;border:none;
+  padding:9px 16px;border-radius:var(--radius-sm);cursor:pointer;font-size:12.5px;font-weight:700;font-family:inherit;
+  box-shadow:0 0 16px rgba(0,240,255,.32);transition:all .15s;
+}
+button.primary:hover:not(:disabled){box-shadow:0 0 24px rgba(0,240,255,.5);transform:translateY(-1px)}
+button.primary:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+button.ghost{
+  background:rgba(255,255,255,.04);border:1px solid var(--border-soft);color:var(--fg);
+  padding:8px 12px;border-radius:var(--radius-sm);cursor:pointer;font-size:12px;font-family:inherit;transition:all .15s;
+}
+button.ghost:hover{border-color:var(--neon-cyan);color:#fff}
+button.danger{
+  background:transparent;border:1px solid rgba(255,77,109,.4);color:var(--neon-red);
+  padding:4px 9px;border-radius:6px;cursor:pointer;font-size:11px;font-family:inherit;
+}
+input[type=text],input[type=password],select{
+  background:rgba(4,8,18,.65);border:1px solid var(--border-soft);color:var(--fg);
+  padding:8px 11px;border-radius:var(--radius-sm);font-size:13px;font-family:inherit;outline:none;width:100%;
+  transition:border-color .15s, box-shadow .15s;
+}
+input:focus,select:focus{border-color:var(--neon-cyan);box-shadow:0 0 0 3px rgba(0,240,255,.15)}
+
+.table-wrap{overflow-x:auto;border:1px solid var(--border-soft);border-radius:var(--radius-sm);margin-top:8px;background:rgba(4,8,18,.45)}
+table{width:100%;border-collapse:collapse;font-size:12px}
+table th,table td{text-align:right;padding:8px 10px;border-bottom:1px solid var(--border-soft);vertical-align:top}
+table tr:last-child td{border-bottom:none}
+table th{color:var(--neon-cyan);font-weight:600;font-size:11px;background:rgba(0,240,255,.05)}
+table td code{background:rgba(255,255,255,.06);padding:2px 5px;border-radius:4px;font-family:ui-monospace,monospace;font-size:11px;word-break:break-all}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:7px 12px;font-size:12.5px}
+@media(max-width:520px){.kv{grid-template-columns:1fr;gap:3px}}
+.kv .k{color:var(--muted);font-size:11.5px}
+.kv .v{font-family:ui-monospace,monospace;font-size:12px;word-break:break-all}
+pre.code{
+  background:rgba(3,6,14,.85);border:1px solid var(--border-soft);border-radius:var(--radius-sm);
+  padding:11px;overflow-x:auto;font-family:ui-monospace,monospace;font-size:11px;
+  line-height:1.6;margin:8px 0 0;direction:ltr;text-align:left;max-height:340px;
+}
+
+.score-box{
+  display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.03);
+  border:1px solid var(--border-soft);padding:12px;border-radius:var(--radius-sm);margin-bottom:12px;
+}
+.score-circle{
+  width:52px;height:52px;border-radius:50%;display:grid;place-items:center;
+  font-weight:800;font-size:16px;font-family:ui-monospace,monospace;flex-shrink:0;
+  border:2.5px solid var(--neon-green);color:var(--neon-green);
+  background:rgba(0,255,157,.1);box-shadow:0 0 18px rgba(0,255,157,.28);
+}
+.score-circle.mid{border-color:var(--neon-amber);color:var(--neon-amber);background:rgba(255,183,3,.1);box-shadow:0 0 18px rgba(255,183,3,.28)}
+.score-circle.low{border-color:var(--neon-red);color:var(--neon-red);background:rgba(255,77,109,.1);box-shadow:0 0 18px rgba(255,77,109,.28)}
+
+.toast-wrap{position:fixed;bottom:18px;left:18px;z-index:200;display:flex;flex-direction:column;gap:8px;max-width:320px}
+.toast{
+  background:var(--glass-strong);backdrop-filter:blur(16px);border:1px solid var(--neon-green);
+  color:#fff;padding:11px 14px;border-radius:var(--radius-sm);
+  box-shadow:0 0 20px rgba(0,255,157,.22);font-size:12.5px;display:flex;align-items:center;gap:8px;
+}
+.toast.err{border-color:var(--neon-red);box-shadow:0 0 20px rgba(255,77,109,.25)}
+
+.modal-bg{position:fixed;inset:0;background:rgba(4,7,16,.84);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;z-index:999;padding:16px}
+.modal-bg.hidden{display:none}
+.modal{
+  background:var(--glass-strong);backdrop-filter:blur(22px);border:1px solid var(--border);
+  border-radius:var(--radius);padding:22px;max-width:440px;width:100%;box-shadow:var(--shadow);
+}
+.modal h2{margin:0 0 8px;font-size:16px;color:#fff}
+.modal p{font-size:12.5px;color:var(--muted);line-height:1.65;margin:0 0 12px}
+
+@media print{
+  body{background:#fff;color:#111}
+  header,.no-print,.toast-wrap,.modal-bg{display:none !important}
+  .card{box-shadow:none;border:1px solid #ccc;background:#fff;backdrop-filter:none}
+  pre.code{background:#f6f8fa;color:#111;border:1px solid #ddd;max-height:none;white-space:pre-wrap}
+}
+
+.switch-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding:10px 12px;background:rgba(255,255,255,.03);border:1px solid var(--border-soft);border-radius:var(--radius-sm)}
+.switch{position:relative;display:inline-block;width:42px;height:22px;flex-shrink:0}
+.switch input{opacity:0;width:0;height:0}
+.slider{position:absolute;cursor:pointer;inset:0;background:rgba(255,255,255,.15);border-radius:999px;transition:.2s}
+.slider:before{position:absolute;content:"";height:16px;width:16px;left:3px;bottom:3px;background:#fff;border-radius:50%;transition:.2s}
+input:checked + .slider{background:var(--neon-cyan);box-shadow:0 0 12px rgba(0,240,255,.45)}
+input:checked + .slider:before{transform:translateX(20px);background:#050811}
+textarea{background:rgba(4,8,18,.65);border:1px solid var(--border-soft);color:var(--fg);padding:8px 11px;border-radius:var(--radius-sm);font-size:12.5px;font-family:inherit;outline:none;width:100%;min-height:68px;resize:vertical;margin-top:8px}
+textarea:focus{border-color:var(--neon-cyan);box-shadow:0 0 0 3px rgba(0,240,255,.15)}
+
+</style>
+</head>
+<body>
+
+<div class="modal-bg" id="legalGate">
+  <div class="modal">
+    <h2>Work Power — Neon Cyber Analyzer</h2>
+    <p>منصة تدقيق أمني ثابت لتطبيقات أندرويد (17 ميزة فحص أمني) تعمل محلياً بالكامل. مخصصة للتحليل المصرّح به وأبحاث CTF.</p>
+    <button class="primary" id="acceptBtn" disabled style="width:100%">أقبل وأؤكد حيازة التفويض</button>
+    <div id="gateTimer" style="font-size:11.5px;color:var(--muted);margin-top:8px;text-align:center">يُفعَّل الزر بعد 2 ثانية…</div>
+  </div>
+</div>
+
+<div class="modal-bg hidden" id="settingsModal">
+  <div class="modal">
+    <h2>إعدادات التحليل التلقائي</h2>
+    <p id="deviceInfoLbl">البيئة: متصفح الويب</p>
+    <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px">مفتاح DeepSeek API (اختياري)</label>
+    <input type="password" id="cfgKey" placeholder="sk-…">
+    <label style="display:block;font-size:12px;color:var(--muted);margin:10px 0 4px">نطاق الفحص</label>
+    <select id="cfgScope">
+      <option value="full">شامل: DEX + المكتبات (.so) + الأصول</option>
+      <option value="dex">سريع: DEX فقط</option>
+    </select>
+    <div style="display:flex;gap:8px;margin-top:14px;justify-content:flex-end">
+      <button class="ghost" id="btnCloseCfg">إلغاء</button>
+      <button class="primary" id="btnSaveCfg">حفظ</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<header class="no-print">
+  <div class="logo">WP</div>
+  <div><h1>Work Power</h1></div>
+  <span class="badge" id="envBadge">Neon Glass</span>
+  <div class="spacer"></div>
+  <button class="icon-btn" id="btnOpenCfg">⚙️ الإعدادات</button>
+  <div class="status-pill"><span class="status-dot" id="hdrDot"></span><span id="hdrStatus">جاهز</span></div>
+</header>
+
+<main>
+  <!-- HOME VIEW -->
+  <section class="view active" id="view-home">
+    <div class="stats">
+      <div class="stat"><div class="num" id="st-apps">0</div><div class="lbl">تطبيقات مكتملة</div></div>
+      <div class="stat"><div class="num" id="st-sec">0</div><div class="lbl">تنبيهات أمنية</div></div>
+      <div class="stat"><div class="num" id="st-tls">0</div><div class="lbl">مؤشرات TLS</div></div>
+      <div class="stat"><div class="num" id="st-eps">0</div><div class="lbl">عناوين مستخرجة</div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h2>رفع تطبيق للتحليل الأمني التلقائي</h2>
+          <p class="desc">اختر ملف (.apk / .apks / .xapk / .apkm) ليبدأ الفحص التلقائي عبر 17 وحدة تحليل وتُفتح النتائج فور الانتهاء.</p>
+        </div>
+      </div>
+
+      <div class="dropzone" id="dz-auto">
+        <input type="file" id="autoFile" accept=".apk,.apks,.xapk,.apkm,.zip,*/*">
+        <span class="dz-icon">🛡️</span>
+        <div class="dz-title">اضغط لاختيار التطبيق أو اسحبه هنا</div>
+        <div class="dz-sub">SHA-256/1 · التوقيع · Manifest · الصلاحيات · الأسرار · التشفير الضعيف · WebView · TLS · الشبكة · SDKs · العناوين</div>
+      </div>
+
+      
+      <div class="switch-row">
+        <div>
+          <div style="font-weight:700;font-size:13px;color:#fff">🛠️ ميزة Tool Maker (صانع الأدوات بالذكاء الاصطناعي)</div>
+          <div style="font-size:11.5px;color:var(--muted)">توليد سكربت أو أداة مساعدة مخصصة بناءً على تحليل التطبيق (يتطلب مفتاح DeepSeek في الإعدادات)</div>
+        </div>
+        <label class="switch"><input type="checkbox" id="tmToggle"><span class="slider"></span></label>
+      </div>
+      <div id="tmBox" style="display:none">
+        <textarea id="tmPrompt" placeholder="صف الأداة المطلوبة (مثال: بناء بوت ديسكورد رسمي بلغة Python أو أداة ترمينال لعرض إحصائيات الـ APIs المكتشفة)…"></textarea>
+      </div>
+
+      <div class="live-box" id="liveBox">
+        <div class="live-top">
+          <div class="live-title"><span class="spinner" id="liveSpinner"></span><span id="liveStepText">جاري البدء…</span></div>
+          <span class="chip accent" id="livePct">0%</span>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="liveBar"></div></div>
+        <div class="live-steps">
+          <div class="lstep" data-s="1">1. البصمة والتوقيع وAPKS</div>
+          <div class="lstep" data-s="2">2. Manifest والصلاحيات</div>
+          <div class="lstep" data-s="3">3. الأسرار والتشفير وWebView</div>
+          <div class="lstep" data-s="4">4. TLS والشبكة وSDKs</div>
+          <div class="lstep" data-s="5">5. العناوين والتقييم النهائي</div>
+        </div>
+        <div class="log" id="liveLog"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h2>التطبيقات التي تم رفعها والانتهاء منها</h2>
+          <p class="desc">اضغط على أي تطبيق لعرض التقرير الأمني الكامل.</p>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center">
+          <input type="text" id="appsSearch" placeholder="بحث…" style="width:150px;padding:6px 9px">
+          <button class="ghost" id="btnClearAll" style="display:none">مسح الكل</button>
+        </div>
+      </div>
+      <div id="appsEmpty" style="text-align:center;padding:24px 10px;color:var(--muted)">لم يتم رفع أي تطبيق بعد.</div>
+      <div class="apps-grid" id="appsGrid"></div>
+    </div>
+  </section>
+
+  <!-- DETAIL VIEW -->
+  <section class="view" id="view-detail">
+    <div class="card-head no-print" style="margin-bottom:10px">
+      <button class="ghost" id="btnBackHome">→ الرئيسية (التطبيقات)</button>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button class="ghost" id="btnDlBaseDetail" style="display:none">⬇️ حفظ base.apk</button>
+        <button class="ghost" id="btnShareRep">📤 مشاركة</button>
+        <button class="primary" id="btnPrintPdf">🖨️ PDF</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div><h2 id="d-title">—</h2><p class="desc" id="d-sub">—</p></div>
+        <div id="d-badges"></div>
+      </div>
+
+      <div class="score-box">
+        <div class="score-circle" id="d-score">--</div>
+        <div>
+          <div style="font-weight:700;font-size:13.5px">مؤشر الأمان الثابت (OWASP MASVS Score)</div>
+          <div style="font-size:12px;color:var(--muted)" id="d-score-desc">—</div>
+        </div>
+      </div>
+
+      <div class="subnav no-print">
+        <button class="active" data-sub="sub-overview">📋 عامة والتوقيع</button>
+        <button data-sub="sub-sec">🛡️ الأسرار والتشفير وWebView</button>
+        <button data-sub="sub-tls">🔒 TLS والشبكة</button>
+        <button data-sub="sub-sdks">🧩 SDKs والتتبع</button>
+        <button data-sub="sub-eps">🔗 العناوين</button>
+        <button data-sub="sub-files">📁 الملفات</button>
+        <button data-sub="sub-ai-gen">🤖 نتائج التطبيق المولد</button>
+        <button data-sub="sub-report">📄 التقرير</button>
+      </div>
+
+      <div class="subpanel active" id="sub-overview">
+        <div class="kv">
+          <span class="k">الملف</span><span class="v" id="d-name">—</span>
+          <span class="k">الحجم</span><span class="v" id="d-size">—</span>
+          <span class="k">SHA-256</span><span class="v" id="d-sha">—</span>
+          <span class="k">SHA-1</span><span class="v" id="d-sha1">—</span>
+          <span class="k">التوقيع الرقمي</span><span class="v" id="d-sig">—</span>
+          <span class="k">المعماريات (.so)</span><span class="v" id="d-arch">—</span>
+          <span class="k">إعدادات Manifest</span><span class="v" id="d-man">—</span>
+        </div>
+        <div style="margin-top:14px">
+          <div style="font-weight:600;font-size:13px;margin-bottom:6px">الصلاحيات المرصودة (<span id="d-perm-cnt">0</span>)</div>
+          <div id="d-perms"></div>
+        </div>
+      </div>
+
+      <div class="subpanel" id="sub-sec">
+        <h3 style="font-size:13.5px;margin:0 0 6px">🔑 مفاتيح وأسرار محتملة (Hardcoded Secrets)</h3>
+        <div class="table-wrap"><table id="d-sec-tbl"><thead><tr><th>النوع</th><th>العينة (مقنّعة)</th><th>المصدر</th></tr></thead><tbody></tbody></table></div>
+        <h3 style="font-size:13.5px;margin:14px 0 6px">🔐 التشفير الضعيف، أمان WebView، والتخزين</h3>
+        <div class="table-wrap"><table id="d-audit-tbl"><thead><tr><th>الفئة</th><th>المؤشر المرصود</th><th>الخطورة</th><th>التكرار</th></tr></thead><tbody></tbody></table></div>
+      </div>
+
+      <div class="subpanel" id="sub-tls">
+        <h3 style="font-size:13.5px;margin:0 0 6px">🔒 مؤشرات TLS / SSL Pinning</h3>
+        <div class="table-wrap"><table id="d-tls-tbl"><thead><tr><th>الطبقة</th><th>المؤشر</th><th>التكرار</th><th>المصدر</th></tr></thead><tbody></tbody></table></div>
+        <h3 style="font-size:13.5px;margin:14px 0 6px">🌐 مؤشرات سياسة الشبكة (VPN / Proxy)</h3>
+        <div id="d-net-chips" style="margin-bottom:8px"></div>
+        <pre class="code" id="d-net-json"></pre>
+      </div>
+
+      <div class="subpanel" id="sub-sdks">
+        <p class="desc">أطر العمل وأدوات التحليل والتتبع المكتشفة داخل الحزمة:</p>
+        <div id="d-sdks-list" style="margin-top:10px;display:flex;flex-wrap:wrap;gap:6px"></div>
+      </div>
+
+      <div class="subpanel" id="sub-eps">
+        <div style="display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap">
+          <input type="text" id="epFilter" placeholder="تصفية…" style="flex:1;min-width:160px">
+          <select id="epTypeFilter" style="width:130px">
+            <option value="all">الكل</option><option value="http">HTTP</option><option value="https">HTTPS</option><option value="ip">IPv4</option>
+          </select>
+        </div>
+        <div class="table-wrap"><table id="d-eps-tbl"><thead><tr><th>النوع</th><th>العنوان</th><th>المصدر</th></tr></thead><tbody></tbody></table></div>
+      </div>
+
+      <div class="subpanel" id="sub-files">
+        <input type="text" id="fileFilter" placeholder="بحث داخل ملفات الحزمة…" style="margin-bottom:8px">
+        <div class="table-wrap"><table id="d-files-tbl"><thead><tr><th>المسار</th><th>مضغوط</th><th>أصلي</th></tr></thead><tbody></tbody></table></div>
+      </div>
+
+      
+      <div class="subpanel" id="sub-ai-gen">
+        <h3 style="font-size:13.5px;margin:0 0 6px">🧠 تحليل الذكاء الاصطناعي لبيانات الحزمة (base.apk)</h3>
+        <div id="d-ai-summary" style="font-size:12.5px;color:var(--fg);background:rgba(255,255,255,.03);border:1px solid var(--border-soft);padding:12px;border-radius:var(--radius-sm);white-space:pre-wrap;line-height:1.7">—</div>
+        <div id="d-tm-wrap" style="display:none;margin-top:14px">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px">
+            <h3 style="font-size:13.5px;margin:0">🛠️ الأداة المولدة (Tool Maker)</h3>
+            <div style="display:flex;gap:6px" class="no-print">
+              <button class="ghost" id="btnCopyTm">📋 نسخ الكود</button>
+              <button class="primary" id="btnDlTm">⬇️ حفظ .py</button>
+            </div>
+          </div>
+          <pre class="code" id="d-tm-code"></pre>
+        </div>
+      </div>
+
+      <div class="subpanel" id="sub-report">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px" class="no-print">
+          <button class="primary" id="btnDlMd">⬇️ حفظ Markdown</button>
+          <button class="ghost" id="btnDlJson">⬇️ حفظ JSON</button>
+          <button class="ghost" id="btnCopyRep">📋 نسخ</button>
+        </div>
+        <pre class="code" id="d-rep-pre"></pre>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const STORAGE_APPS = 'wp_apps_v2';
+const STORAGE_CFG  = 'wp_cfg_v2';
+const isAndroidApp = typeof window.WPBridge !== 'undefined' && window.WPBridge.isAndroid();
+
+let appsList = [];
+let currentApp = null;
+const sessionBlobs = new Map();
+
+window.handleAndroidBack = function(){
+  if ($('view-detail').classList.contains('active')){
+    $('view-detail').classList.remove('active');
+    $('view-home').classList.add('active');
+    return true;
+  }
+  return false;
+};
+
+if (isAndroidApp){
+  $('envBadge').textContent = 'Android Neon';
+  try { $('deviceInfoLbl').textContent = 'الجهاز: ' + window.WPBridge.getDeviceInfo(); } catch {}
+}
+
+function loadState(){
+  try { appsList = JSON.parse(localStorage.getItem(STORAGE_APPS) || '[]'); } catch { appsList = []; }
+  try {
+    const cfg = JSON.parse(localStorage.getItem(STORAGE_CFG) || '{}');
+    if (cfg.key) $('cfgKey').value = cfg.key;
+    if (cfg.scope) $('cfgScope').value = cfg.scope;
+  } catch {}
+}
+function saveApps(){ try { localStorage.setItem(STORAGE_APPS, JSON.stringify(appsList.slice(0, 25))); } catch {} }
+
+function toast(msg, isErr=false){
+  const el = document.createElement('div');
+  el.className = 'toast' + (isErr ? ' err' : '');
+  el.innerHTML = `<span>${isErr ? '⚠️' : '✅'}</span><span>${msg}</span>`;
+  $('toastWrap').appendChild(el);
+  setTimeout(() => el.remove(), 4000);
+}
+function setStatus(txt, busy=false){ $('hdrStatus').textContent = txt; $('hdrDot').classList.toggle('busy', busy); }
+function formatBytes(b){ return b < 1024 ? b+' B' : b < 1048576 ? (b/1024).toFixed(1)+' KB' : (b/1048576).toFixed(2)+' MB'; }
+
+async function digestHex(algo, buf){
+  const h = await crypto.subtle.digest(algo, buf);
+  return Array.from(new Uint8Array(h)).map(b => b.toString(16).padStart(2,'0')).join('');
+}
+
+async function parseZipBuffer(buf){
+  const view = new DataView(buf), bytes = new Uint8Array(buf);
+  const minOff = Math.max(0, bytes.length - 65557);
+  let eocd = -1;
+  for (let i = bytes.length - 22; i >= minOff; i--){
+    if (view.getUint32(i, true) === 0x06054b50){ eocd = i; break; }
+  }
+  if (eocd === -1) throw new Error('ملف غير صالح (ليس أرشيف APK/ZIP)');
+  const cdCount = view.getUint16(eocd + 10, true);
+  let ptr = view.getUint32(eocd + 16, true);
+  const dec = new TextDecoder('utf-8'), entries = [];
+  for (let i = 0; i < cdCount && ptr + 46 <= bytes.length; i++){
+    if (view.getUint32(ptr, true) !== 0x02014b50) break;
+    const method = view.getUint16(ptr + 10, true);
+    const compSize = view.getUint32(ptr + 20, true);
+    const uncompSize = view.getUint32(ptr + 24, true);
+    const nameLen = view.getUint16(ptr + 28, true);
+    const extraLen = view.getUint16(ptr + 30, true);
+    const commLen = view.getUint16(ptr + 32, true);
+    const localOffset = view.getUint32(ptr + 42, true);
+    const name = dec.decode(bytes.subarray(ptr + 46, ptr + 46 + nameLen));
+    entries.push({ name, method, compSize, uncompSize, localOffset });
+    ptr += 46 + nameLen + extraLen + commLen;
+  }
+  async function extract(entry){
+    const fnLen = view.getUint16(entry.localOffset + 26, true);
+    const exLen = view.getUint16(entry.localOffset + 28, true);
+    const start = entry.localOffset + 30 + fnLen + exLen;
+    const slice = bytes.subarray(start, start + entry.compSize);
+    if (entry.method === 0) return slice;
+    if (entry.method === 8){
+      const ds = new DecompressionStream('deflate-raw');
+      const ab = await new Response(new Blob([slice]).stream().pipeThrough(ds)).arrayBuffer();
+      return new Uint8Array(ab);
+    }
+    throw new Error('ضغط غير مدعوم: ' + entry.method);
+  }
+  return { entries, extract };
+}
+
+function extractAsciiStrings(u8, minLen=6){
+  const out = [], dec = new TextDecoder('latin1'); let start = -1;
+  for (let i = 0; i < u8.length; i++){
+    const c = u8[i];
+    if (c >= 0x20 && c <= 0x7e){ if (start === -1) start = i; }
+    else { if (start !== -1 && i - start >= minLen) out.push(dec.decode(u8.subarray(start, i))); start = -1; }
+  }
+  if (start !== -1 && u8.length - start >= minLen) out.push(dec.decode(u8.subarray(start)));
+  return out;
+}
+
+const COMMON_PERMS = [
+  'INTERNET','ACCESS_NETWORK_STATE','CAMERA','RECORD_AUDIO','READ_EXTERNAL_STORAGE',
+  'WRITE_EXTERNAL_STORAGE','ACCESS_FINE_LOCATION','READ_CONTACTS','READ_PHONE_STATE',
+  'QUERY_ALL_PACKAGES','REQUEST_INSTALL_PACKAGES','SYSTEM_ALERT_WINDOW','READ_SMS','RECEIVE_BOOT_COMPLETED'
+];
+const SECRET_PATTERNS = [
+  { name: 'AWS Access Key', regex: /AKIA[0-9A-Z]{16}/g },
+  { name: 'Google API Key', regex: /AIza[0-9A-Za-z_-]{35}/g },
+  { name: 'Firebase DB URL', regex: /https:\/\/[a-z0-9-]+\.firebaseio\.com/g },
+  { name: 'Private Key Header', regex: /-----BEGIN (RSA |EC |)PRIVATE KEY-----/g },
+  { name: 'JWT Token', regex: /eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}/g }
+];
+const AUDIT_SIGS = [
+  { cat: 'تشفير ضعيف', label: 'DES / 3DES Cipher', sev: 'عالية', regex: /Cipher\.getInstance\("DES|"DESede|\/DES\//g },
+  { cat: 'تشفير ضعيف', label: 'AES/ECB Mode', sev: 'عالية', regex: /AES\/ECB/g },
+  { cat: 'تشفير ضعيف', label: 'MD5 / SHA-1 Hash', sev: 'متوسطة', regex: /MessageDigest\.getInstance\("(MD5|SHA-1)"|getInstance\("MD5"\)/g },
+  { cat: 'تشفير ضعيف', label: 'java.util.Random', sev: 'منخفضة', regex: /Ljava\/util\/Random;/g },
+  { cat: 'أمان WebView', label: 'setJavaScriptEnabled', sev: 'متوسطة', regex: /setJavaScriptEnabled/g },
+  { cat: 'أمان WebView', label: 'addJavascriptInterface', sev: 'عالية', regex: /addJavascriptInterface/g },
+  { cat: 'أمان WebView', label: 'setAllowFileAccess', sev: 'متوسطة', regex: /setAllowFileAccess/g },
+  { cat: 'أمان WebView', label: 'setAllowUniversalAccessFromFileURLs', sev: 'عالية', regex: /setAllowUniversalAccessFromFileURLs/g },
+  { cat: 'تخزين وسجلات', label: 'MODE_WORLD_READABLE/WRITABLE', sev: 'عالية', regex: /MODE_WORLD_READABLE|MODE_WORLD_WRITABLE/g },
+  { cat: 'تخزين وسجلات', label: 'Android Log.d / Log.v', sev: 'معلومة', regex: /Landroid\/util\/Log;->[dv]\(/g }
+];
+const TLS_SIGS = [
+  { layer: 'Java/DEX', label: 'TrustManagerImpl', regex: /TrustManagerImpl/g },
+  { layer: 'Java/DEX', label: 'okhttp3.CertificatePinner', regex: /CertificatePinner/g },
+  { layer: 'Java/DEX', label: 'X509TrustManager', regex: /X509TrustManager/g },
+  { layer: 'Java/DEX', label: 'HostnameVerifier', regex: /HostnameVerifier/g },
+  { layer: 'Java/DEX', label: 'WebView.onReceivedSslError', regex: /onReceivedSslError/g }
+];
+const NET_SIGS = [
+  { key: 'NetworkInterface.getNetworkInterfaces', regex: /getNetworkInterfaces/g, note: 'فحص واجهات الشبكة' },
+  { key: 'ConnectivityManager.getNetworkCapabilities', regex: /getNetworkCapabilities/g, note: 'فحص قدرات الشبكة' },
+  { key: 'TRANSPORT_VPN', regex: /TRANSPORT_VPN/g, note: 'رصد اتصال VPN' },
+  { key: 'android.net.VpnService', regex: /VpnService/g, note: 'مرجع VpnService' },
+  { key: 'Proxy / ProxySelector', regex: /http\.proxyHost|ProxySelector/g, note: 'فحص البروكسي' },
+  { key: 'getprop / net.dns', regex: /net\.dns|getprop/g, note: 'فحص خصائص النظام والـ DNS' }
+];
+const SDK_SIGS = [
+  { name: 'Firebase Analytics/Core', regex: /com\.google\.firebase/ },
+  { name: 'Firebase Crashlytics', regex: /crashlytics/i },
+  { name: 'Facebook SDK', regex: /com\.facebook\.FacebookSdk/ },
+  { name: 'AppsFlyer Tracker', regex: /com\.appsflyer/ },
+  { name: 'Adjust Tracker', regex: /com\.adjust\.sdk/ },
+  { name: 'Google AdMob', regex: /com\.google\.android\.gms\.ads/ },
+  { name: 'Flutter Engine', regex: /io\.flutter\.embedding/ },
+  { name: 'React Native', regex: /com\.facebook\.react/ },
+  { name: 'Unity Engine', regex: /com\.unity3d\.player/ },
+  { name: 'OkHttp3', regex: /okhttp3\.OkHttpClient/ },
+  { name: 'Retrofit', regex: /retrofit2\.Retrofit/ }
+];
+
+function liveLog(msg, cls='info'){
+  const el = $('liveLog'), d = document.createElement('div');
+  d.className = cls; d.textContent = msg; el.appendChild(d); el.scrollTop = el.scrollHeight;
+}
+function setLiveProgress(pct, text, step){
+  $('livePct').textContent = pct + '%';
+  $('liveBar').style.width = pct + '%';
+  $('liveStepText').textContent = text;
+  document.querySelectorAll('.lstep').forEach(s => {
+    const n = Number(s.dataset.s);
+    s.classList.remove('active','done');
+    if (n < step) s.classList.add('done'); else if (n === step) s.classList.add('active');
+  });
+}
+
+async function runAutoAnalysis(file){
+  if (!file) return;
+  const scope = $('cfgScope').value || 'full';
+  const apiKey = $('cfgKey').value.trim();
+  $('liveBox').classList.add('show'); $('liveLog').innerHTML = ''; $('liveSpinner').style.display = 'inline-block';
+  setStatus('جاري التحليل…', true);
+
+  try {
+    setLiveProgress(12, 'حساب البصمات وفحص التوقيع…', 1);
+    liveLog(`> بدء الفحص: ${file.name} (${formatBytes(file.size)})`);
+    const buf = await file.arrayBuffer();
+    const sha256 = await digestHex('SHA-256', buf);
+    const sha1 = await digestHex('SHA-1', buf);
+    liveLog(`✔ SHA-256: ${sha256.slice(0,32)}…`, 'ok');
+
+    const outerZip = await parseZipBuffer(buf);
+    let activeZip = outerZip, baseBlob = null, baseName = null;
+    const splits = outerZip.entries.filter(e => e.name.endsWith('.apk'));
+    const isBundle = splits.length > 0;
+    if (isBundle){
+      const baseE = splits.find(e => /(^|\/)base\.apk$/i.test(e.name)) || splits[0];
+      liveLog(`ℹ حزمة مقسمة (${splits.length} splits) — استخراج ${baseE.name}…`);
+      const bU8 = await outerZip.extract(baseE);
+      baseBlob = new Blob([bU8], {type:'application/vnd.android.package-archive'});
+      baseName = file.name.replace(/\.(apks|xapk|apkm|zip)$/i,'') + '_base.apk';
+      activeZip = await parseZipBuffer(bU8.buffer.slice(bU8.byteOffset, bU8.byteOffset + bU8.byteLength));
+    }
+
+    const sigFiles = activeZip.entries.filter(e => /^META-INF\/.*\.(RSA|DSA|EC|SF)$/i.test(e.name));
+    const sigInfo = sigFiles.length ? `v1/JAR (${sigFiles.map(s=>s.name.split('/').pop()).join(', ')})` : 'v2/v3 فقط أو غير موقع';
+
+    setLiveProgress(30, 'فحص AndroidManifest.xml والصلاحيات…', 2);
+    const archs = new Set();
+    activeZip.entries.forEach(e => { const m = e.name.match(/^lib\/([^/]+)\//); if (m) archs.add(m[1]); });
+    const perms = [], manifestHints = [];
+    const manE = activeZip.entries.find(e => e.name === 'AndroidManifest.xml');
+    if (manE){
+      const mTxt = new TextDecoder('latin1').decode(await activeZip.extract(manE)).replace(/\0/g, '');
+      COMMON_PERMS.forEach(p => { if (mTxt.includes('android.permission.' + p)) perms.push(p); });
+      if (mTxt.includes('usesCleartextTraffic')) manifestHints.push('usesCleartextTraffic');
+      if (mTxt.includes('allowBackup')) manifestHints.push('allowBackup');
+      if (mTxt.includes('debuggable')) manifestHints.push('debuggable');
+    }
+    liveLog(`✔ الصلاحيات: ${perms.length} | التوقيع: ${sigInfo}`, 'ok');
+
+    setLiveProgress(52, 'فحص الأسرار، التشفير الضعيف، وWebView…', 3);
+    const dexEntries = activeZip.entries.filter(e => /^classes\d*\.dex$/i.test(e.name));
+    const dec = new TextDecoder('latin1');
+    const secrets = [], auditMap = new Map(), tlsFindings = [], netCounts = {}, sdkSet = new Set(), epMap = new Map();
+    NET_SIGS.forEach(s => netCounts[s.key] = 0);
+    const urlRx = /https?:\/\/[a-zA-Z0-9._~:/?#[\]@!$&'()*+,;=%-]{6,}/g;
+    const ipRx = /\b(?:(?:25[0-5]|2[0-4]\d|[01]?\d\d?)\.){3}(?:25[0-5]|2[0-4]\d|[01]?\d\d?)\b/g;
+
+    for (const dex of dexEntries){
+      const u8 = await activeZip.extract(dex);
+      const txt = dec.decode(u8);
+      for (const sp of SECRET_PATTERNS){
+        const m = txt.match(sp.regex);
+        if (m) m.slice(0, 5).forEach(val => secrets.push({ type: sp.name, sample: val.slice(0,8) + '••••' + val.slice(-4), source: dex.name }));
+      }
+      for (const au of AUDIT_SIGS){
+        const m = txt.match(au.regex);
+        if (m && m.length){
+          const ex = auditMap.get(au.label);
+          if (ex) ex.count += m.length; else auditMap.set(au.label, { cat: au.cat, label: au.label, sev: au.sev, count: m.length });
+        }
+      }
+      for (const ts of TLS_SIGS){
+        const m = txt.match(ts.regex);
+        if (m && m.length){
+          const ex = tlsFindings.find(f => f.label === ts.label);
+          if (ex){ ex.count += m.length; ex.source += ', ' + dex.name; }
+          else tlsFindings.push({ layer: ts.layer, label: ts.label, count: m.length, source: dex.name });
+        }
+      }
+      for (const ns of NET_SIGS){ const m = txt.match(ns.regex); if (m) netCounts[ns.key] += m.length; }
+      for (const sdk of SDK_SIGS){ if (sdk.regex.test(txt)) sdkSet.add(sdk.name); }
+      for (const s of extractAsciiStrings(u8, 7)){
+        const urls = s.match(urlRx);
+        if (urls) urls.forEach(u => {
+          const c = u.replace(/["'<>\\]+$/, '');
+          if (!epMap.has(c) && !/schemas\.android\.com|www\.w3\.org|purl\.org|apache\.org\/licenses/i.test(c))
+            epMap.set(c, { method: c.startsWith('http://') ? 'HTTP' : 'HTTPS', url: c, meta: dex.name });
+        });
+        const ips = s.match(ipRx);
+        if (ips) ips.forEach(ip => { if (!/^(0\.|127\.|255\.|1\.0\.|2\.0\.)/.test(ip) && !epMap.has(ip)) epMap.set(ip, { method: 'IPv4', url: ip, meta: dex.name }); });
+      }
+    }
+
+    setLiveProgress(74, 'تدقيق TLS والشبكة والمكتبات الأصلية…', 4);
+    if (activeZip.entries.some(e => e.name.includes('network_security_config'))){
+      tlsFindings.push({ layer: 'XML', label: 'network_security_config.xml', count: 1, source: 'res/xml' });
+    }
+    if (scope === 'full'){
+      for (const so of activeZip.entries.filter(e => /\.so$/i.test(e.name)).slice(0, 8)){
+        const txt = dec.decode(await activeZip.extract(so));
+        if (/SSL_CTX_set_verify/.test(txt)) tlsFindings.push({ layer: 'Native (.so)', label: 'SSL_CTX_set_verify', count: 1, source: so.name });
+      }
+    }
+    const netFindings = NET_SIGS.map(s => ({ indicator: s.key, found: netCounts[s.key] > 0, occurrences: netCounts[s.key], note: s.note })).filter(x => x.found);
+    const auditFindings = Array.from(auditMap.values());
+    liveLog(`✔ أسرار: ${secrets.length} | تدقيقات: ${auditFindings.length} | SDKs: ${sdkSet.size}`, 'ok');
+
+    setLiveProgress(90, 'استخراج العناوين وحساب التقييم…', 5);
+    let endpoints = Array.from(epMap.values()).slice(0, 200);
+    let aiSummary = `ملخص التحليل الثابت لـ ${file.name}:\n- المعماريات: ${archs.size ? Array.from(archs).join(', ') : 'Java-only'}\n- الصلاحيات: ${perms.length}\n- مؤشرات TLS: ${tlsFindings.length}\n- مؤشرات الشبكة: ${netFindings.length}\n- SDKs: ${sdkSet.size}\n- العناوين المكتشفة: ${endpoints.length}`;
+    let toolMakerCode = '';
+    const tmEnabled = $('tmToggle').checked;
+    const tmReq = $('tmPrompt').value.trim();
+
+    if (apiKey){
+      try {
+        liveLog('~ إرسال بيانات التحليل إلى DeepSeek AI…');
+        const res = await fetch('https://api.deepseek.com/v1/chat/completions', {
+          method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + apiKey },
+          body: JSON.stringify({ model: 'deepseek-chat', temperature: 0.2, messages: [
+            { role: 'system', content: 'You are an Android defensive security analyst. Summarize the static audit findings concisely in Arabic (bullet points), and classify any provided URLs.' },
+            { role: 'user', content: `App: ${file.name}\nPermissions: ${perms.join(', ')}\nTLS: ${tlsFindings.map(t=>t.label).join(', ')}\nSDKs: ${Array.from(sdkSet).join(', ')}\nURLs sample:\n${endpoints.slice(0, 20).map(e => e.url).join('\n')}` }
+          ]})
+        });
+        if (res.ok){
+          const d = await res.json();
+          if (d.choices?.[0]?.message?.content) aiSummary = d.choices[0].message.content;
+          liveLog('✔ تم استلام تحليل الذكاء الاصطناعي', 'ok');
+        }
+      } catch (e) { liveLog('⚠ تعذر الاتصال بـ DeepSeek للتحليل', 'warn'); }
+
+      if (tmEnabled && tmReq){
+        try {
+          liveLog('~ تشغيل Tool Maker لتوليد الأداة المطلوبة…');
+          const appContextPayload = JSON.stringify({
+            app_name: file.name,
+            size_bytes: file.size,
+            is_split_bundle: isBundle,
+            architectures: Array.from(archs),
+            manifest_hints: manifestHints,
+            permissions: perms,
+            detected_sdks: Array.from(sdkSet),
+            tls_indicators: tlsFindings.map(t => t.label),
+            network_policies: netFindings.map(n => n.indicator),
+            extracted_endpoints: endpoints.slice(0, 40).map(e => ({ method: e.method, url: e.url }))
+          }, null, 2);
+
+          const tmRes = await fetch('https://api.deepseek.com/v1/chat/completions', {
+            method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + apiKey },
+            body: JSON.stringify({ model: 'deepseek-chat', temperature: 0.2, messages: [
+              { role: 'system', content: [
+                'You are a senior Python software engineer and Android architecture analyst.',
+                'Analyze the provided structured static metadata of the Android application (permissions, SDKs, architectures, TLS/network indicators, and discovered endpoints) to understand its stack and APIs.',
+                'Then build a clean, modular, production-ready Python companion tool or official-API automation/CLI script that fulfills the user request.',
+                'Requirements: use clear structure (functions/classes, argparse CLI or bot skeleton, proper error handling, timeouts, and environment variables for any tokens/keys).',
+                'Safety: do NOT generate exploit, SSL-bypass, credential-harvesting, or unauthorized scraping/attack code.',
+                'Return ONLY valid, well-commented Python code.'
+              ].join(' ') },
+              { role: 'user', content: `=== APP STATIC ANALYSIS CONTEXT ===\n${appContextPayload}\n\n=== USER TOOL REQUEST ===\n${tmReq}` }
+            ]})
+          });
+          if (tmRes.ok){
+            const td = await tmRes.json();
+            toolMakerCode = (td.choices?.[0]?.message?.content || '').replace(/^```python\n?|```$/g, '').trim();
+            liveLog('✔ تم توليد الأداة في قسم نتائج التطبيق المولد', 'ok');
+          }
+        } catch (e) { liveLog('⚠ تعذر توليد الأداة عبر DeepSeek', 'warn'); }
+      }
+    } else if (tmEnabled && tmReq){
+      toolMakerCode = `# أدخل مفتاح DeepSeek API في الإعدادات لتوليد الأداة بالذكاء الاصطناعي.\n# الطلب المسجل: ${tmReq}`;
+    }
+
+    const httpCount = endpoints.filter(e => e.url.startsWith('http://')).length;
+    let score = 80;
+    if (tlsFindings.length > 0) score += 10;
+    if (secrets.length > 0) score -= Math.min(30, secrets.length * 10);
+    if (httpCount > 0) score -= Math.min(20, httpCount * 2);
+    score -= auditFindings.filter(a => a.sev === 'عالية').length * 6;
+    score = Math.max(15, Math.min(100, score));
+
+    const rec = {
+      id: 'app_' + Date.now(), name: file.name, size: file.size, sha256, sha1, sigInfo,
+      date: new Date().toISOString(), isBundle, splitsCount: splits.length,
+      archs: Array.from(archs), manifestHints, perms, secrets, auditFindings,
+      tlsFindings, netFindings, sdks: Array.from(sdkSet), endpoints,
+      entriesCount: activeZip.entries.length,
+      filesSample: activeZip.entries.slice(0, 250).map(e => ({ name: e.name, compSize: e.compSize, uncompSize: e.uncompSize })),
+      score, httpCount, aiSummary, toolMakerCode
+    };
+    if (baseBlob) sessionBlobs.set(rec.id, { baseBlob, baseName });
+    appsList.unshift(rec); saveApps(); renderHome();
+
+    setLiveProgress(100, 'اكتمل التحليل بنجاح!', 6);
+    $('liveSpinner').style.display = 'none';
+    liveLog(`✔ اكتمل الفحص الشامل لـ ${file.name}`, 'ok');
+    toast(`انتهى تحليل "${file.name}" بنجاح!`);
+    setTimeout(() => openAppDetail(rec.id), 600);
+  } catch (err) {
+    $('liveSpinner').style.display = 'none';
+    liveLog('✖ خطأ: ' + err.message, 'err');
+    toast('خطأ في التحليل: ' + err.message, true);
+  } finally {
+    setStatus('جاهز'); $('autoFile').value = '';
+  }
+}
+
+const dz = $('dz-auto'), inp = $('autoFile');
+inp.addEventListener('change', () => { if (inp.files[0]) runAutoAnalysis(inp.files[0]); });
+dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('drag'); });
+dz.addEventListener('dragleave', () => dz.classList.remove('drag'));
+dz.addEventListener('drop', e => { e.preventDefault(); dz.classList.remove('drag'); if (e.dataTransfer.files[0]) runAutoAnalysis(e.dataTransfer.files[0]); });
+
+function renderHome(){
+  const q = $('appsSearch').value.trim().toLowerCase();
+  const list = appsList.filter(a => a.name.toLowerCase().includes(q));
+  $('st-apps').textContent = appsList.length;
+  $('st-sec').textContent = appsList.reduce((s,a) => s + a.secrets.length + a.auditFindings.filter(x=>x.sev==='عالية').length, 0);
+  $('st-tls').textContent = appsList.reduce((s,a) => s + a.tlsFindings.length, 0);
+  $('st-eps').textContent = appsList.reduce((s,a) => s + a.endpoints.length, 0);
+  $('btnClearAll').style.display = appsList.length ? 'inline-block' : 'none';
+  $('appsEmpty').style.display = list.length ? 'none' : 'block';
+  const grid = $('appsGrid'); grid.innerHTML = '';
+  list.forEach(app => {
+    const c = document.createElement('div'); c.className = 'app-card';
+    const sc = app.score >= 75 ? 'ok' : app.score >= 50 ? 'warn' : 'err';
+    c.innerHTML = `
+      <div class="app-card-top">
+        <div><div class="app-name">${app.name}</div><div class="app-meta">${formatBytes(app.size)} · ${new Date(app.date).toLocaleString('ar-EG')}</div></div>
+        <span class="chip ${sc}">${app.score}/100</span>
+      </div>
+      <div class="app-badges">
+        <span class="chip ${app.secrets.length?'err':''}">أسرار: ${app.secrets.length}</span>
+        <span class="chip accent">TLS: ${app.tlsFindings.length}</span>
+        <span class="chip">SDKs: ${app.sdks.length}</span>
+        <span class="chip">عناوين: ${app.endpoints.length}</span>
+      </div>
+      <div class="app-actions"><span style="font-size:11.5px;color:var(--neon-cyan);font-weight:600">عرض التفاصيل ←</span><button class="danger" data-del="${app.id}">حذف</button></div>
+    `;
+    c.addEventListener('click', e => {
+      if (e.target.dataset.del){ e.stopPropagation(); appsList = appsList.filter(x => x.id !== e.target.dataset.del); saveApps(); renderHome(); toast('تم الحذف'); }
+      else openAppDetail(app.id);
+    });
+    grid.appendChild(c);
+  });
+}
+$('appsSearch').addEventListener('input', renderHome);
+$('btnClearAll').addEventListener('click', () => { appsList = []; saveApps(); renderHome(); });
+
+function openAppDetail(id){
+  const app = appsList.find(a => a.id === id); if (!app) return;
+  currentApp = app;
+  $('view-home').classList.remove('active'); $('view-detail').classList.add('active');
+  $('d-title').textContent = app.name;
+  $('d-sub').textContent = `${formatBytes(app.size)} · ${app.entriesCount} ملف داخلي`;
+  $('d-badges').innerHTML = `<span class="chip ok">مكتمل</span>` + (app.isBundle ? `<span class="chip accent">APKS (${app.splitsCount})</span>` : '');
+  const sc = $('d-score'); sc.textContent = app.score;
+  sc.className = 'score-circle' + (app.score < 50 ? ' low' : app.score < 75 ? ' mid' : '');
+  $('d-score-desc').textContent = `أسرار محتملة: ${app.secrets.length} | تنبيهات عالية: ${app.auditFindings.filter(x=>x.sev==='عالية').length} | روابط HTTP: ${app.httpCount}`;
+  $('btnDlBaseDetail').style.display = sessionBlobs.has(app.id) ? 'inline-block' : 'none';
+
+  $('d-name').textContent = app.name; $('d-size').textContent = formatBytes(app.size);
+  $('d-sha').textContent = app.sha256; $('d-sha1').textContent = app.sha1;
+  $('d-sig').textContent = app.sigInfo;
+  $('d-arch').textContent = app.archs.length ? app.archs.join(', ') : 'Java-only';
+  $('d-man').innerHTML = app.manifestHints.length ? app.manifestHints.map(h=>`<span class="chip warn">${h}</span>`).join(' ') : '<span class="chip ok">قياسي</span>';
+  $('d-perm-cnt').textContent = app.perms.length;
+  $('d-perms').innerHTML = app.perms.length ? app.perms.map(p=>`<span class="chip ${/CAMERA|LOCATION|SMS|INSTALL|ALERT/.test(p)?'warn':''}">${p}</span>`).join(' ') : '<span style="color:var(--muted)">لا توجد</span>';
+
+  $('d-sec-tbl').querySelector('tbody').innerHTML = app.secrets.length
+    ? app.secrets.map(s=>`<tr><td><span class="chip err">${s.type}</span></td><td><code>${s.sample}</code></td><td><code>${s.source}</code></td></tr>`).join('')
+    : '<tr><td colspan="3" style="text-align:center;color:var(--muted)">لم تُرصد مفاتيح صلبة معروفة.</td></tr>';
+
+  $('d-audit-tbl').querySelector('tbody').innerHTML = app.auditFindings.length
+    ? app.auditFindings.map(a=>`<tr><td>${a.cat}</td><td><code>${a.label}</code></td><td><span class="chip ${a.sev==='عالية'?'err':a.sev==='متوسطة'?'warn':''}">${a.sev}</span></td><td>${a.count}</td></tr>`).join('')
+    : '<tr><td colspan="4" style="text-align:center;color:var(--muted)">لم تُرصد مشاكل تشفير أو WebView معروفة.</td></tr>';
+
+  $('d-tls-tbl').querySelector('tbody').innerHTML = app.tlsFindings.length
+    ? app.tlsFindings.map(f=>`<tr><td>${f.layer}</td><td><code>${f.label}</code></td><td><span class="chip warn">${f.count}</span></td><td><code>${f.source}</code></td></tr>`).join('')
+    : '<tr><td colspan="4" style="text-align:center;color:var(--muted)">لم تُرصد مؤشرات تثبيت شهادة.</td></tr>';
+
+  $('d-net-chips').innerHTML = app.netFindings.length ? app.netFindings.map(n=>`<span class="chip warn">${n.indicator} (${n.occurrences})</span>`).join('') : '<span class="chip ok">لا توجد قيود VPN/Proxy</span>';
+  $('d-net-json').textContent = JSON.stringify(app.netFindings, null, 2);
+  $('d-sdks-list').innerHTML = app.sdks.length ? app.sdks.map(s=>`<span class="chip accent">${s}</span>`).join('') : '<span style="color:var(--muted)">لم تُرصد حزم SDK معروفة.</span>';
+
+  renderEndpointsTable(); renderFilesTable();
+  
+  $('d-ai-summary').textContent = app.aiSummary || 'لا يوجد ملخص ذكاء اصطناعي.';
+  if (app.toolMakerCode){
+    $('d-tm-wrap').style.display = 'block';
+    $('d-tm-code').textContent = app.toolMakerCode;
+  } else {
+    $('d-tm-wrap').style.display = 'none';
+  }
+
+  $('d-rep-pre').textContent = buildMarkdownReport(app);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function renderEndpointsTable(){
+  if (!currentApp) return;
+  const q = $('epFilter').value.trim().toLowerCase(), tf = $('epTypeFilter').value;
+  const rows = currentApp.endpoints.filter(e => (!q || e.url.toLowerCase().includes(q)) && (tf==='all' || (tf==='http'&&e.url.startsWith('http://')) || (tf==='https'&&e.url.startsWith('https://')) || (tf==='ip'&&e.method==='IPv4')));
+  $('d-eps-tbl').querySelector('tbody').innerHTML = rows.length
+    ? rows.map(e=>`<tr><td><span class="chip ${e.url.startsWith('http://')?'err':'accent'}">${e.method}</span></td><td><code>${e.url}</code></td><td><code>${e.meta}</code></td></tr>`).join('')
+    : '<tr><td colspan="3" style="text-align:center;color:var(--muted)">لا توجد نتائج.</td></tr>';
+}
+$('epFilter').addEventListener('input', renderEndpointsTable); $('epTypeFilter').addEventListener('change', renderEndpointsTable);
+
+function renderFilesTable(){
+  if (!currentApp) return;
+  const q = $('fileFilter').value.trim().toLowerCase();
+  const rows = (currentApp.filesSample || []).filter(f => !q || f.name.toLowerCase().includes(q)).slice(0, 120);
+  $('d-files-tbl').querySelector('tbody').innerHTML = rows.map(f=>`<tr><td><code>${f.name}</code></td><td>${formatBytes(f.compSize)}</td><td>${formatBytes(f.uncompSize)}</td></tr>`).join('');
+}
+$('fileFilter').addEventListener('input', renderFilesTable);
+
+function buildMarkdownReport(app){
+  let md = `# تقرير Work Power الأمني — ${app.name}\n\n- **SHA-256:** \`${app.sha256}\`\n- **SHA-1:** \`${app.sha1}\`\n- **التوقيع:** ${app.sigInfo}\n- **التقييم:** ${app.score}/100\n\n`;
+  md += `## الأسرار المحتملة (${app.secrets.length})\n`; app.secrets.forEach(s => md += `- ${s.type}: \`${s.sample}\`\n`);
+  md += `\n## تدقيق التشفير وWebView (${app.auditFindings.length})\n`; app.auditFindings.forEach(a => md += `- [${a.sev}] ${a.cat}: \`${a.label}\` (${a.count})\n`);
+  md += `\n## مؤشرات TLS (${app.tlsFindings.length})\n`; app.tlsFindings.forEach(t => md += `- ${t.layer}: \`${t.label}\` (${t.count})\n`);
+  md += `\n## SDKs (${app.sdks.length})\n` + (app.sdks.join(', ') || 'لا يوجد') + `\n\n## العناوين (${app.endpoints.length})\n`;
+  app.endpoints.slice(0, 40).forEach(e => md += `- [${e.method}] ${e.url}\n`);
+  return md;
+}
+
+function saveExport(filename, text, mime){
+  if (isAndroidApp){ window.WPBridge.saveTextReport(filename, text, mime); }
+  else {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([text], {type:mime})); a.download = filename; a.click();
+  }
+}
+
+document.querySelectorAll('.subnav button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.subnav button').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.subpanel').forEach(p=>p.classList.remove('active'));
+  b.classList.add('active'); $(b.dataset.sub).classList.add('active');
+}));
+$('btnBackHome').addEventListener('click', () => { $('view-detail').classList.remove('active'); $('view-home').classList.add('active'); });
+$('btnPrintPdf').addEventListener('click', () => isAndroidApp ? window.WPBridge.printCurrentPage('WorkPower_' + (currentApp?.name||'Report')) : window.print());
+$('btnShareRep').addEventListener('click', () => {
+  if (!currentApp) return;
+  const txt = buildMarkdownReport(currentApp);
+  if (isAndroidApp) window.WPBridge.shareText('تقرير ' + currentApp.name, txt);
+  else { navigator.clipboard.writeText(txt); toast('تم نسخ التقرير للمشاركة'); }
+});
+$('btnDlMd').addEventListener('click', () => currentApp && saveExport(currentApp.name + '_report.md', buildMarkdownReport(currentApp), 'text/markdown'));
+$('btnDlJson').addEventListener('click', () => currentApp && saveExport(currentApp.name + '_report.json', JSON.stringify(currentApp, null, 2), 'application/json'));
+$('btnCopyRep').addEventListener('click', () => { if (currentApp){ navigator.clipboard.writeText(buildMarkdownReport(currentApp)); toast('تم النسخ'); } });
+$('btnDlBaseDetail').addEventListener('click', () => {
+  const b = currentApp && sessionBlobs.get(currentApp.id); if (!b) return;
+  if (isAndroidApp){
+    const r = new FileReader();
+    r.onloadend = () => window.WPBridge.saveBase64File(b.baseName, r.result.split(',')[1], 'application/vnd.android.package-archive');
+    r.readAsDataURL(b.baseBlob);
+  } else {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(b.baseBlob); a.download = b.baseName; a.click();
+  }
+});
+
+$('btnOpenCfg').addEventListener('click', () => $('settingsModal').classList.remove('hidden'));
+$('btnCloseCfg').addEventListener('click', () => $('settingsModal').classList.add('hidden'));
+$('btnSaveCfg').addEventListener('click', () => {
+  localStorage.setItem(STORAGE_CFG, JSON.stringify({ key: $('cfgKey').value.trim(), scope: $('cfgScope').value }));
+  $('settingsModal').classList.add('hidden'); toast('تم حفظ الإعدادات');
+});
+
+(function(){
+  let s = 2; const btn = $('acceptBtn'), t = $('gateTimer');
+  const iv = setInterval(() => { s--; if (s<=0){ clearInterval(iv); btn.disabled=false; t.textContent='جاهز.'; } else t.textContent=`يُفعَّل الزر بعد ${s} ثانية…`; }, 1000);
+  btn.addEventListener('click', () => $('legalGate').classList.add('hidden'));
+})();
+
+
+$('tmToggle').addEventListener('change', () => {
+  $('tmBox').style.display = $('tmToggle').checked ? 'block' : 'none';
+});
+$('btnCopyTm').addEventListener('click', () => {
+  if (currentApp?.toolMakerCode){ navigator.clipboard.writeText(currentApp.toolMakerCode); toast('تم نسخ كود الأداة'); }
+});
+$('btnDlTm').addEventListener('click', () => {
+  if (currentApp?.toolMakerCode) saveExport(currentApp.name + '_tool.py', currentApp.toolMakerCode, 'text/x-python');
+});
+
+loadState(); renderHome();
+</script>
+</body>
+</html>
